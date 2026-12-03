@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Science Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dosis:wght@600;800&display=swap">
+<style>
+  /* Layout: the empty door panels fill the screen; the big cat sits bottom right and its speech bubble opens up from it. */
+  :root {
+    --yellow: #F9D64A;
+    --gold: #EBAE27;
+    --brown: #59351F;
+    --ink: #211A16;
+    --cream: #FFF1C9;
+    --orange: #E97828;
+    --bubble: #2B4A47;
+    --font: 'Tactic Round', 'Dosis', 'Arial Narrow', system-ui, sans-serif;
+    --cat-w: clamp(150px, 24vw, 300px);
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: #C9692A; font-family: var(--font); }
+  @keyframes fadein { from { opacity: 0; } }
+  body { animation: fadein 1s; transition: opacity 1s; }
+  body.out { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { body { animation: none; transition: none; } }
+  :focus-visible { outline: 4px dashed var(--cream); outline-offset: 5px; }
+
+  .stage {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    background: #C9692A url("assets/images/bg-lesson.jpg") center / cover no-repeat;
+  }
+
+  /* Label sits in the top border band */
+  .label {
+    position: absolute;
+    top: env(safe-area-inset-top, 0px);
+    left: max(18px, env(safe-area-inset-left, 0px));
+    height: 8.7%;
+    display: flex;
+    align-items: center;
+    margin: 0;
+    font-size: clamp(20px, 3vw, 30px);
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cream);
+    -webkit-text-stroke: 5px var(--ink);
+    paint-order: stroke fill;
+  }
+
+  /* Stands on the door panels, just above the bottom border band */
+  .zone {
+    position: absolute;
+    right: max(24px, 3vw, env(safe-area-inset-right, 0px));
+    bottom: 9%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .bubble {
+    position: relative;
+    margin: 0 calc(var(--cat-w) * 0.3) 10px 0;
+    width: min(400px, calc(100vw - var(--cat-w) * 0.3 - 80px));
+    padding: 18px 22px;
+    background: var(--bubble);
+    color: var(--cream);
+    border: 4px solid var(--cream);
+    border-radius: 26px;
+    font-size: clamp(18px, 2.4vw, 26px);
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .bubble::after {
+    content: "";
+    position: absolute;
+    right: 14%;
+    bottom: -15px;
+    width: 24px;
+    height: 24px;
+    background: var(--bubble);
+    border: solid var(--cream);
+    border-width: 0 4px 4px 0;
+    transform: rotate(45deg);
+  }
+
+  /* The cat is mirrored so it faces the bubble */
+  .cat {
+    width: var(--cat-w);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cat img { display: block; width: 100%; height: auto; transform: scaleX(-1); transform-origin: 50% 100%; transition: transform 0.08s ease; }
+  .cat:active img { transform: scaleX(-1) scale(0.95); }
+
+  /* Back button, same treatment as the arrows on page 1 */
+  .back {
+    position: absolute;
+    left: max(14px, env(safe-area-inset-left, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(to bottom, var(--yellow) 0%, var(--gold) 45%, var(--orange) 100%);
+    border: 3px solid var(--brown);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--ink), 0 8px 0 3px var(--brown);
+  }
+  .back:active { transform: translateY(5px); box-shadow: 0 0 0 3px var(--ink), 0 3px 0 3px var(--brown); }
+  .back svg { width: 30px; height: 30px; display: block; }
+
+  [hidden] { display: none !important; }
+
+  /* Section tabs, just under the top band */
+  .tabs {
+    position: absolute;
+    top: calc(8.7% + 14px);
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    gap: clamp(8px, 2vw, 16px);
+    padding: 0 12px;
+  }
+  .tab {
+    padding: 8px clamp(10px, 2.4vw, 20px);
+    font-size: clamp(14px, 2.2vw, 20px);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--cream);
+    -webkit-text-stroke: 4px var(--ink);
+    paint-order: stroke fill;
+    background: linear-gradient(to bottom, var(--yellow) 0%, var(--gold) 45%, var(--orange) 100%);
+    border: 3px solid var(--brown);
+    border-radius: 12px;
+    box-shadow: 0 0 0 3px var(--ink), 0 6px 0 3px var(--brown);
+    filter: brightness(0.7) saturate(0.85);
+  }
+  .tab[aria-current="page"] { filter: none; box-shadow: 0 0 0 3px var(--ink), 0 0 0 7px var(--cream), 0 0 0 10px var(--ink), 0 6px 0 10px var(--brown); }
+
+  /* Pictures / videos / presentation panel; scrolls when full */
+  .panel {
+    position: absolute;
+    top: calc(8.7% + 86px);
+    bottom: 11%;
+    left: max(16px, env(safe-area-inset-left, 0px));
+    right: max(16px, env(safe-area-inset-right, 0px));
+    padding: 16px;
+    overflow-y: auto;
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    justify-items: center;
+    background: rgba(33, 26, 22, 0.6);
+    border: 4px solid var(--cream);
+    border-radius: 20px;
+    color: var(--cream);
+    font-size: clamp(18px, 2.4vw, 26px);
+    font-weight: 600;
+    text-align: center;
+  }
+  .panel img, .panel video { max-width: 100%; max-height: 60vh; border: 4px solid var(--cream); border-radius: 12px; background: var(--ink); }
+  .panel .go { padding: 14px 26px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; text-decoration: none; color: var(--cream); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; background: linear-gradient(to bottom, var(--yellow) 0%, var(--gold) 45%, var(--orange) 100%); border: 3px solid var(--brown); border-radius: 14px; box-shadow: 0 0 0 3px var(--ink), 0 8px 0 3px var(--brown); }
+
+  @media (prefers-reduced-motion: reduce) { .cat img { transition: none; } }
+</style>
+</head>
+<body>
+<main class="stage">
+  <h1 class="label" id="label">Lesson 1</h1>
+
+  <a class="back" href="index.html" aria-label="Back to lessons">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8" fill="none" stroke="#211A16" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 4 7 12l8 8" fill="none" stroke="#FFF1C9" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+
+  <nav class="tabs" id="tabs" aria-label="Lesson sections">
+    <a class="tab" data-s="">Facts</a>
+    <a class="tab" data-s="pictures">Pictures</a>
+    <a class="tab" data-s="videos">Videos</a>
+    <a class="tab" data-s="files">Files</a>
+  </nav>
+
+  <section class="panel" id="panel" hidden></section>
+
+  <div class="zone" id="zone">
+    <p class="bubble" id="bubble" aria-live="polite">Press me!</p>
+    <button class="cat" id="cat" type="button" aria-label="Press the cat for a fact"><img src="assets/images/cat.png" alt="" width="600" height="664"></button>
+  </div>
+</main>
+
+<script>
+  // Facts per lesson, exactly 10 each: { 1: ["...", "...", ...], 2: [...], ... }. Empty lessons show placeholders.
+  var FACTS = {
+    1: [
+      "Carrying capacity is the maximum population size an environment can sustain.",
+      "Limiting factors like food, water, space, and shelter cap population growth.",
+      "When a population exceeds carrying capacity, resources get used up fast.",
+      "Populations often fluctuate around carrying capacity rather than stay flat.",
+      "Births, deaths, immigration, and emigration all change population size.",
+      "Exponential growth happens when resources are plentiful and unchecked.",
+      "Logistic growth levels off as the population nears carrying capacity.",
+      "Technology can raise carrying capacity by producing more food and water.",
+      "Human population growth has multiplied because of medicine and farming.",
+      "Overshoot can lead to a population crash if resources run out."
+    ],
+    2: [
+      "Traditional biotechnology uses living organisms to make useful products.",
+      "Humans have used yeast to bake bread and brew drinks for thousands of years.",
+      "Bacteria turn milk into yogurt, cheese, and buttermilk through fermentation.",
+      "Selective breeding chooses plants and animals with desirable traits.",
+      "Fermentation preserves food and gives it new flavors and textures.",
+      "Traditional biotech predates modern labs and gene splicing.",
+      "Farmers saved seeds from the best plants season after season.",
+      "Crossbreeding combines traits from two parents into one offspring.",
+      "Bread rises because yeast releases carbon dioxide gas.",
+      "These methods shaped the crops and livestock we rely on today."
+    ],
+    3: [
+      "Modern biotechnology uses lab techniques to alter genes directly.",
+      "Genetic engineering moves a gene from one organism into another.",
+      "Recombinant DNA combines DNA from different sources.",
+      "Bacteria can be engineered to produce human insulin for diabetes.",
+      "Gene editing tools like CRISPR make precise changes to DNA.",
+      "GMOs are crops with genes added for pest or herbicide resistance.",
+      "Cloning creates a genetically identical copy of an organism.",
+      "Gene therapy aims to treat or prevent disease by fixing faulty genes.",
+      "DNA sequencing reads the order of bases in a gene or genome.",
+      "Modern biotech raises ethical questions alongside its benefits."
+    ],
+    4: [
+      "Biotechnology impacts medicine, farming, industry, and the environment.",
+      "Insulin, vaccines, and antibiotics come from biotech processes.",
+      "Pest-resistant crops can reduce the need for chemical sprays.",
+      "Biofuels like ethanol are made from fermented plant material.",
+      "Bioremediation uses microbes to clean up oil spills and pollution.",
+      "Concerns include gene flow to wild species and loss of biodiversity.",
+      "Patenting genes and organisms sparks legal and ethical debate.",
+      "Food labeling disputes center on whether GMOs must be disclosed.",
+      "Biotech can create jobs and boost economies in many regions.",
+      "Society weighs its benefits against risks to health and nature."
+    ],
+    5: [
+      "Global average temperatures have risen over the past century.",
+      "Ice cores show today's CO2 levels are higher than in hundreds of thousands of years.",
+      "Glaciers and ice sheets are shrinking worldwide.",
+      "Ocean water is warming and expanding, contributing to sea-level rise.",
+      "The hottest years on record have occurred in recent decades.",
+      "Spring arrives earlier and fall arrives later in many regions.",
+      "Plant and animal species are shifting ranges toward cooler areas.",
+      "Extreme weather events like heat waves are becoming more frequent.",
+      "Multiple independent lines of evidence confirm climate is changing.",
+      "Scientific organizations worldwide agree the climate is warming."
+    ],
+    6: [
+      "The greenhouse effect warms Earth by trapping heat in the atmosphere.",
+      "Greenhouse gases include carbon dioxide, methane, water vapor, and nitrous oxide.",
+      "Without the natural greenhouse effect, Earth would be too cold for life.",
+      "Sunlight passes through the atmosphere and warms the surface.",
+      "Greenhouse gases absorb outgoing infrared heat and re-radiate it back down.",
+      "Human activities add extra greenhouse gases to the atmosphere.",
+      "Burning fossil fuels releases carbon dioxide stored for millions of years.",
+      "Livestock and rice paddies emit large amounts of methane.",
+      "Deforestation reduces the number of trees absorbing CO2.",
+      "The enhanced greenhouse effect is driving global warming."
+    ],
+    7: [
+      "Global climatic phenomena include El Niño, La Niña, and monsoons.",
+      "El Niño warms surface waters in the central and eastern Pacific Ocean.",
+      "La Niña cools those same waters, often bringing opposite weather.",
+      "ENSO cycles shift rainfall, storms, and drought patterns worldwide.",
+      "Monsoons are seasonal wind changes that bring heavy rain to many regions.",
+      "Jet streams steer weather systems and influence temperature extremes.",
+      "Ocean currents move heat from the equator toward the poles.",
+      "Polar vortex disruptions can send Arctic air to lower latitudes.",
+      "Climatic phenomena operate on timescales from months to years.",
+      "A changing climate can alter the frequency and strength of these events."
+    ],
+    8: [
+      "Local impacts of climate change depend on a region's geography and people.",
+      "Coastal areas face sea-level rise, flooding, and erosion.",
+      "Farming regions may see shifting growing seasons and new pests.",
+      "Cities experience stronger heat waves and urban heat island effects.",
+      "Water supplies can shrink as droughts become longer and more severe.",
+      "Wildfires are increasing in frequency and intensity in many areas.",
+      "Ecosystems like coral reefs and mountain habitats are especially vulnerable.",
+      "Indigenous and low-income communities often feel impacts first.",
+      "Public health risks rise with heat stress and vector-borne diseases.",
+      "Local adaptation planning helps communities prepare and respond."
+    ],
+    9: [
+      "Renewable energy comes from sources that naturally replenish.",
+      "Solar panels convert sunlight directly into electricity.",
+      "Wind turbines turn moving air into electrical power.",
+      "Hydropower uses flowing water to generate electricity.",
+      "Geothermal energy taps heat from beneath Earth's surface.",
+      "Biomass energy burns organic material like wood and crop waste.",
+      "Tidal and wave energy capture power from the ocean's motion.",
+      "Renewables produce little to no greenhouse gas emissions during use.",
+      "Energy storage like batteries helps when sun or wind is unavailable.",
+      "Shifting to renewables reduces reliance on finite fossil fuels."
+    ]
+  };
+
+  // Corny but funny jokes - one per lesson topic
+  var JOKES = [
+    "Why did the population stop growing? Because it ran out of room to bounce!",
+    "What do you call a culture that likes old tech? Fermented and proud of it!",
+    "Why did the gene go to school? To get a little brighter!",
+    "What do you call a modified plant that tells jokes? A pun-kin!",
+    "Why did the graph break up with the mercury? There was too much rising tension!",
+    "What do you call a greenhouse that tells jokes? A laugh house!",
+    "Why did the wind apply for a job? It wanted to blow everyone away!",
+    "Why did the coast go to therapy? It had too many rising issues!",
+    "Why did the solar panel get hired? It had a bright future ahead!"
+  ];
+
+  var label = document.getElementById('label');
+  var bubble = document.getElementById('bubble');
+  var n = 1;
+  var last = -1;
+  
+  function facts() {
+    if (FACTS[n] && FACTS[n].length) return FACTS[n];
+    return Array.from({ length: 10 }, function (_, i) { return 'Lesson ' + n + ', fact ' + (i + 1) + ' goes here.'; });
+  }
+
+  // Media per lesson: { 1: { images: ["a.jpg"], videos: ["a.mp4"], files: ["a.docx", "a.pptx"], slides: "https://..." } }
+  // File names live in lessons/lesson-N/images/, videos/ and files/. Missing parts show "Nothing here yet."
+  var MEDIA = {
+    1: { images: ["1.jpg", "2.jpg", "3.jpg", "4.jpg", "5.jpg"], videos: ["quadrat-activity.mp4"] },
+    2: { images: ["1.jpg", "2.jpg"], videos: ["fermentation.mp4"] },
+    3: { files: ["OZ1.pdf", "Articles.docx"] },
+    5: { images: ["1.jpg", "2.jpg"], videos: ["1.mp4"] },
+    6: { files: ["Greenhouse_Effect_Guide_Questions.docx"] },
+    7: { files: ["Activity-Sheet-ENSO-Answered.docx"] },
+    8: { images: ["1.jpg"] }
+  };
+
+  var panel = document.getElementById('panel');
+  var zone = document.getElementById('zone');
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+
+  function el(tag, props) { return Object.assign(document.createElement(tag), props); }
+
+  function fill(section) {
+    var m = MEDIA[n] || {};
+    var dir = 'lessons/lesson-' + n + '/';
+    var items = [];
+    if (section === 'pictures') items = (m.images || []).map(function (f) { return el('img', { src: dir + 'images/' + f, alt: f, loading: 'lazy' }); });
+    else if (section === 'videos') items = (m.videos || []).map(function (f) { return el('video', { src: dir + 'videos/' + f, controls: true, preload: 'metadata' }); });
+    else {
+      items = (m.files || []).map(function (f) { return el('a', { className: 'go', href: dir + 'files/' + f, target: '_blank', rel: 'noopener', textContent: f.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ') }); });
+      if (/^https?:\/\//.test(m.slides || '')) items.push(el('a', { className: 'go', href: m.slides, target: '_blank', rel: 'noopener', textContent: 'Open the presentation' }));
+    }
+    if (!items.length) items = [el('p', { textContent: 'Nothing here yet.' })];
+    panel.replaceChildren.apply(panel, items);
+  }
+
+  // Click sound only when the section really changes: not on load, not on re-pressing the same tab
+  var click = new Audio('assets/audio/click.mp3');
+  var shown = null;
+
+  function render() {
+    var m = /^#(\d+)(?:\/(pictures|videos|files))?$/.exec(location.hash);
+    n = m && +m[1] >= 1 && +m[1] <= 9 ? +m[1] : 1;
+    var section = m && m[2] || '';
+    if (shown !== null && section !== shown) { click.currentTime = 0; var c = click.play(); if (c && c.catch) c.catch(function () {}); }
+    shown = section;
+    last = -1;
+    label.textContent = 'Lesson ' + n;
+    bubble.textContent = 'Press me!';
+    document.title = 'Lesson ' + n + ' | The Science Notes';
+    console.assert(facts().length === 10, 'Lesson ' + n + ' needs exactly 10 facts');
+    tabs.forEach(function (t) {
+      t.href = '#' + n + (t.dataset.s ? '/' + t.dataset.s : '');
+      if (t.dataset.s === section) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    });
+    zone.hidden = !!section;
+    panel.hidden = !section;
+    panel.replaceChildren();
+    if (section) fill(section);
+    startMusic(); // a removed video stops without telling the panel
+  }
+
+  // One random fact per press, never the same one twice in a row
+  var meow = new Audio('assets/audio/meow.mp3');
+  var lastPress = 0;
+  document.getElementById('cat').addEventListener('click', function () {
+    var now = Date.now();
+    if (now - lastPress < 500) return; // max 2 presses per second
+    lastPress = now;
+    meow.currentTime = 0;
+    var p = meow.play();
+    if (p && p.catch) p.catch(function () {});
+    var choice = Math.random() < 0.5 ? 'fact' : 'joke';
+    if (choice === 'fact') {
+      var f = facts();
+      var i;
+      do { i = Math.floor(Math.random() * f.length); } while (i === last && f.length > 1);
+      last = i;
+      bubble.textContent = f[i];
+    } else {
+      var j = Math.floor(Math.random() * JOKES.length);
+      bubble.textContent = JOKES[j];
+    }
+  });
+
+  // Music starts on the first tap or key press if the browser blocks autoplay
+  var music = new Audio('assets/audio/lesson-music.m4a');
+  music.loop = true;
+  music.volume = 0.45;
+  // A playing video owns the sound: music stays off until it stops
+  function videoPlaying() { return Array.prototype.some.call(document.querySelectorAll('video'), function (v) { return !v.paused; }); }
+  panel.addEventListener('play', function () { music.pause(); }, true);
+  panel.addEventListener('pause', function () { startMusic(); }, true);
+  function startMusic() { if (music.paused && !videoPlaying()) { var p = music.play(); if (p && p.catch) p.catch(function () {}); } }
+  ['pointerdown', 'keydown', 'touchend'].forEach(function (ev) { document.addEventListener(ev, startMusic, { passive: true }); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) music.pause(); else startMusic(); });
+  startMusic();
+
+  document.querySelector('.back').addEventListener('click', function (e) {
+    e.preventDefault();
+    document.body.classList.add('out');
+    setTimeout(function () { location.href = 'index.html'; }, 1000);
+  });
+
+  // Back/forward cache restores the page with the fade-out class still on
+  window.addEventListener('pageshow', function () { document.body.classList.remove('out'); });
+  window.addEventListener('hashchange', render);
+  render();
+</script>
+</body>
+</html>
